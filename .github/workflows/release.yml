@@ -1,8 +1,14 @@
 name: Release
 
+# Publishes a release whenever the plugin's Version number on main changes.
+# Tag and release name = the version (e.g. 1.0.2). Already-released versions are skipped.
 on:
   push:
-    tags: ['v*']
+    branches: [main]
+    paths:
+      - gf-event-reminders.php
+      - .github/workflows/release.yml
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -13,25 +19,41 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Check tag matches plugin version
+      - name: Read plugin version
+        id: version
         run: |
           VERSION=$(grep -m1 -oP 'Version:\s*\K[0-9.]+' gf-event-reminders.php)
-          if [ "v$VERSION" != "$GITHUB_REF_NAME" ]; then
-            echo "::error::Tag $GITHUB_REF_NAME does not match plugin Version $VERSION in gf-event-reminders.php"
+          CONST=$(grep -m1 -oP "GFER_VERSION', '\K[0-9.]+" gf-event-reminders.php)
+          if [ "$VERSION" != "$CONST" ]; then
+            echo "::error::Version header ($VERSION) and GFER_VERSION ($CONST) don't match"
             exit 1
           fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
-      - name: Run tests
-        run: php tests/schedule-test.php
-
-      - name: Build zip
-        run: git archive --format=zip --prefix=gf-event-reminders/ -o gf-event-reminders.zip HEAD -- gf-event-reminders.php includes assets README.md
-
-      - name: Publish release
+      - name: Skip if already released
+        id: exists
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" gf-event-reminders.zip \
-            --title "$GITHUB_REF_NAME" \
-            --notes "Download **gf-event-reminders.zip** below and upload it in WordPress via Plugins > Add New > Upload Plugin. Requires WordPress 6.0+, PHP 8.0+, Gravity Forms 2.7+." \
-            --verify-tag
+          if gh release view "${{ steps.version.outputs.version }}" >/dev/null 2>&1; then
+            echo "Release ${{ steps.version.outputs.version }} already exists, nothing to do."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Run tests
+        if: steps.exists.outputs.skip != 'true'
+        run: php tests/schedule-test.php
+
+      - name: Build zip
+        if: steps.exists.outputs.skip != 'true'
+        run: git archive --format=zip --prefix=gf-event-reminders/ -o gf-event-reminders.zip HEAD -- gf-event-reminders.php includes assets README.md
+
+      - name: Publish release
+        if: steps.exists.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ steps.version.outputs.version }}" gf-event-reminders.zip \
+            --target "$GITHUB_SHA" \
+            --title "${{ steps.version.outputs.version }}" \
+            --notes "Download **gf-event-reminders.zip** below and upload it in WordPress via Plugins > Add New > Upload Plugin. Requires WordPress 6.0+, PHP 8.0+, Gravity Forms 2.7+."

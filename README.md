@@ -55,7 +55,6 @@ Covers date parsing, due-window math, DST, and UTC-vs-site-time entry cutoffs.
 Deactivating clears the cron event and lock. Entry meta/notes are kept as an audit trail.
 
 ## Releasing
-1. Bump `Version:` and `GFER_VERSION` in `gf-event-reminders.php`.
-2. Commit, then tag and push: `git tag v1.0.2 && git push origin v1.0.2`.
+Bump `Version:` and `GFER_VERSION` in `gf-event-reminders.php` (they must match), commit and push to `main`.
 
-GitHub Actions checks the tag matches the plugin version, runs the tests, builds `gf-event-reminders.zip` and publishes a release with it attached.
+GitHub Actions then runs the tests, builds `gf-event-reminders.zip` and publishes a release tagged with the version (e.g. `1.0.2`). Pushes that don't change the version do nothing. You can also run it by hand from the Actions tab (Release → Run workflow).
