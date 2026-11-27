@@ -25,11 +25,9 @@ final class GFER_Notification_Settings {
 			$hours[] = array( 'label' => GFER_Schedule::hour_label( $h ), 'value' => (string) $h );
 		}
 
-		$tz_name = wp_timezone_string();
-
 		$fields[] = array(
-			'title'       => esc_html__( 'Reminder Schedule', 'gf-event-reminders' ),
-			'description' => esc_html__( 'This notification is sent to every entry on this form before each event date below (the conditional logic above still applies). Registrants never see these dates.', 'gf-event-reminders' ),
+			'title'       => esc_html__( 'Reminder schedule', 'gf-event-reminders' ),
+			'description' => esc_html__( 'Everyone who filled out this form will get this email before each date you add below.', 'gf-event-reminders' ),
 			'dependency'  => array(
 				'live'   => true,
 				'fields' => array(
@@ -42,28 +40,27 @@ final class GFER_Notification_Settings {
 					'label'               => esc_html__( 'Event dates', 'gf-event-reminders' ),
 					'type'                => 'textarea',
 					'class'               => 'gfer-dates',
+					'placeholder'         => '2026-12-31',
 					'description'         => self::dates_description( $notification ),
 					'validation_callback' => array( __CLASS__, 'validate_dates' ),
 				),
 				array(
 					'name'                => GFER_Schedule::FIELD_DAYS,
-					'label'               => esc_html__( 'Days before', 'gf-event-reminders' ),
+					'label'               => esc_html__( 'How many days before?', 'gf-event-reminders' ),
 					'type'                => 'text',
 					'input_type'          => 'number',
 					'min'                 => 0,
 					'class'               => 'small',
 					'default_value'       => (string) GFER_Schedule::DEFAULT_DAYS,
-					'description'         => esc_html__( 'How many days before each event date to send. 0 = on the day of the event.', 'gf-event-reminders' ),
+					'description'         => esc_html__( 'Enter 0 to send it on the day of the event.', 'gf-event-reminders' ),
 					'validation_callback' => array( __CLASS__, 'validate_days' ),
 				),
 				array(
 					'name'          => GFER_Schedule::FIELD_HOUR,
-					'label'         => esc_html__( 'Send time', 'gf-event-reminders' ),
+					'label'         => esc_html__( 'What time?', 'gf-event-reminders' ),
 					'type'          => 'select',
 					'choices'       => $hours,
 					'default_value' => (string) GFER_Schedule::DEFAULT_HOUR,
-					/* translators: %s: timezone name */
-					'description'   => sprintf( esc_html__( 'Site timezone: %s (Settings > General).', 'gf-event-reminders' ), esc_html( $tz_name ) ),
 				),
 			),
 		);
@@ -84,16 +81,16 @@ final class GFER_Notification_Settings {
 
 		if ( $parsed['invalid'] ) {
 			/* translators: %s: list of invalid values */
-			$field->set_error( sprintf( esc_html__( 'Invalid date(s): %s. Use the format YYYY-MM-DD.', 'gf-event-reminders' ), esc_html( implode( ', ', $parsed['invalid'] ) ) ) );
+			$field->set_error( sprintf( esc_html__( 'These dates could not be read: %s. Please pick them again with the date picker.', 'gf-event-reminders' ), esc_html( implode( ', ', $parsed['invalid'] ) ) ) );
 			return;
 		}
 		if ( $parsed['duplicates'] ) {
 			/* translators: %s: list of duplicate dates */
-			$field->set_error( sprintf( esc_html__( 'Duplicate date(s): %s. Each date may only be listed once.', 'gf-event-reminders' ), esc_html( implode( ', ', $parsed['duplicates'] ) ) ) );
+			$field->set_error( sprintf( esc_html__( 'This date is listed more than once: %s. Please remove the extra one.', 'gf-event-reminders' ), esc_html( implode( ', ', $parsed['duplicates'] ) ) ) );
 			return;
 		}
 		if ( ! $parsed['valid'] ) {
-			$field->set_error( esc_html__( 'Add at least one event date.', 'gf-event-reminders' ) );
+			$field->set_error( esc_html__( 'Please add at least one date.', 'gf-event-reminders' ) );
 		}
 	}
 
@@ -102,7 +99,7 @@ final class GFER_Notification_Settings {
 			return;
 		}
 		if ( ! preg_match( '/^\d+$/', trim( (string) $value ) ) ) {
-			$field->set_error( esc_html__( 'Enter a whole number of 0 or more.', 'gf-event-reminders' ) );
+			$field->set_error( esc_html__( 'Please enter a whole number, like 1 or 7.', 'gf-event-reminders' ) );
 		}
 	}
 
@@ -115,8 +112,7 @@ final class GFER_Notification_Settings {
 			? sanitize_textarea_field( wp_unslash( $_POST['_gform_setting_' . GFER_Schedule::FIELD_DATES ] ) ) // phpcs:ignore WordPress.Security.NonceVerification
 			: (string) rgar( (array) $notification, GFER_Schedule::FIELD_DATES );
 
-		$html = esc_html__( 'One date per line (YYYY-MM-DD). Use the date pickers to add or remove dates.', 'gf-event-reminders' )
-			. '<br>' . esc_html__( 'Merge tags: {event_reminder_date} and {event_reminder_days}.', 'gf-event-reminders' );
+		$html = esc_html__( 'The dates of your event. Add as many as you need.', 'gf-event-reminders' );
 
 		$today = ( new DateTimeImmutable( 'now', wp_timezone() ) )->format( 'Y-m-d' );
 		$past  = array_filter( GFER_Schedule::parse_dates( $raw )['valid'], static fn( $d ) => $d < $today );
@@ -124,8 +120,8 @@ final class GFER_Notification_Settings {
 		if ( $past ) {
 			$html .= '<br><strong style="color:#b32d2e">' . sprintf(
 				/* translators: %s: list of dates */
-				esc_html__( 'Warning: these dates have already passed and will not be sent: %s', 'gf-event-reminders' ),
-				esc_html( implode( ', ', $past ) )
+				esc_html__( 'These dates have already passed, so no reminder will be sent for them: %s', 'gf-event-reminders' ),
+				esc_html( implode( ', ', array_map( array( 'GFER_Scheduler', 'format_date' ), $past ) ) )
 			) . '</strong>';
 		}
 		return $html;
@@ -148,10 +144,15 @@ final class GFER_Notification_Settings {
 		wp_enqueue_script( 'gfer-dates', GFER_URL . 'assets/js/dates.js', array(), GFER_VERSION, true );
 		wp_localize_script( 'gfer-dates', 'gferDates', array(
 			'today'  => ( new DateTimeImmutable( 'now', wp_timezone() ) )->format( 'Y-m-d' ),
-			'add'    => __( 'Add date', 'gf-event-reminders' ),
-			'remove' => __( 'Remove', 'gf-event-reminders' ),
-			'past'   => __( 'Already passed — will not be sent', 'gf-event-reminders' ),
-			'dup'    => __( 'Duplicate', 'gf-event-reminders' ),
+			'add'       => __( 'Add a date', 'gf-event-reminders' ),
+			'remove'    => __( 'Remove', 'gf-event-reminders' ),
+			'empty'     => __( 'No dates yet.', 'gf-event-reminders' ),
+			'pick'      => __( 'Pick a date', 'gf-event-reminders' ),
+			/* translators: %s: date and time */
+			'sends'     => __( 'Reminder sends %s', 'gf-event-reminders' ),
+			'past'      => __( 'This date has passed, so no reminder will be sent', 'gf-event-reminders' ),
+			'dup'       => __( 'This date is already in the list', 'gf-event-reminders' ),
+			'dateLabel' => __( 'Event date', 'gf-event-reminders' ),
 		) );
 	}
 }

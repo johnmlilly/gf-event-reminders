@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       GF Event Reminders
  * Description:       Send a Gravity Forms notification to every registrant N days before admin-defined event dates.
- * Version:           1.0.0
+ * Version:           1.0.1
  * Requires at least: 6.0
  * Requires PHP:      8.0
  * Author:            GF Event Reminders
@@ -12,7 +12,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'GFER_VERSION', '1.0.0' );
+define( 'GFER_VERSION', '1.0.1' );
 define( 'GFER_FILE', __FILE__ );
 define( 'GFER_DIR', plugin_dir_path( __FILE__ ) );
 define( 'GFER_URL', plugin_dir_url( __FILE__ ) );

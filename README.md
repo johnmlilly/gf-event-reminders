@@ -11,7 +11,7 @@ Requires WordPress 6.0+, PHP 8.0+, Gravity Forms 2.7+.
 ## Use
 1. **Forms > [your form] > Settings > Notifications** → add or edit a notification.
 2. Set **Event** to **Scheduled reminder**. A **Reminder Schedule** section appears:
-   - **Event dates** – add dates with the date pickers (Add / Remove).
+   - **Event dates** – add dates with the date pickers (Add / Remove). Each date shows exactly when its reminder will go out.
    - **Days before** – default 1 (0 = day of the event).
    - **Send time** – default 9:00 AM, site timezone (Settings > General).
 3. Write the message as usual. Extra merge tags: `{event_reminder_date}`, `{event_reminder_days}`.
