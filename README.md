@@ -53,3 +53,9 @@ Covers date parsing, due-window math, DST, and UTC-vs-site-time entry cutoffs.
 
 ## Uninstall
 Deactivating clears the cron event and lock. Entry meta/notes are kept as an audit trail.
+
+## Releasing
+1. Bump `Version:` and `GFER_VERSION` in `gf-event-reminders.php`.
+2. Commit, then tag and push: `git tag v1.0.2 && git push origin v1.0.2`.
+
+GitHub Actions checks the tag matches the plugin version, runs the tests, builds `gf-event-reminders.zip` and publishes a release with it attached.

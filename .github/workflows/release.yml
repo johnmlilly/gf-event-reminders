@@ -1,0 +1,37 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check tag matches plugin version
+        run: |
+          VERSION=$(grep -m1 -oP 'Version:\s*\K[0-9.]+' gf-event-reminders.php)
+          if [ "v$VERSION" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match plugin Version $VERSION in gf-event-reminders.php"
+            exit 1
+          fi
+
+      - name: Run tests
+        run: php tests/schedule-test.php
+
+      - name: Build zip
+        run: git archive --format=zip --prefix=gf-event-reminders/ -o gf-event-reminders.zip HEAD -- gf-event-reminders.php includes assets README.md
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" gf-event-reminders.zip \
+            --title "$GITHUB_REF_NAME" \
+            --notes "Download **gf-event-reminders.zip** below and upload it in WordPress via Plugins > Add New > Upload Plugin. Requires WordPress 6.0+, PHP 8.0+, Gravity Forms 2.7+." \
+            --verify-tag
