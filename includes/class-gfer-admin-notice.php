@@ -17,7 +17,7 @@ final class GFER_Admin_Notice {
 
 	public static function render(): void {
 		if ( ( defined( 'DISABLE_WP_CRON' ) && true === DISABLE_WP_CRON )
-			|| ! current_user_can( 'gravityforms_edit_settings' )
+			|| ! GFCommon::current_user_can_any( 'gravityforms_edit_settings' )
 			|| get_user_meta( get_current_user_id(), self::USER_META, true ) ) {
 			return;
 		}
@@ -46,7 +46,7 @@ final class GFER_Admin_Notice {
 
 	public static function dismiss(): void {
 		check_ajax_referer( self::ACTION );
-		if ( ! current_user_can( 'gravityforms_edit_settings' ) ) {
+		if ( ! GFCommon::current_user_can_any( 'gravityforms_edit_settings' ) ) {
 			wp_send_json_error( null, 403 );
 		}
 		update_user_meta( get_current_user_id(), self::USER_META, 1 );

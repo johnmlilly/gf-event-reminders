@@ -30,8 +30,10 @@ class GFER_AddOn extends GFAddOn {
 
 	/** Fully custom page (no settings to save), so our buttons aren't nested in GF's settings form. */
 	public function plugin_settings_page() {
-		if ( ! current_user_can( 'gravityforms_edit_settings' ) ) {
-			wp_die( esc_html__( 'You do not have permission to access this page.', 'gf-event-reminders' ) );
+		// GF's own check: honours gravityforms_edit_settings and gform_full_access (what admins usually have).
+		if ( ! GFCommon::current_user_can_any( 'gravityforms_edit_settings' ) ) {
+			echo '<p>' . esc_html__( 'You do not have permission to access this page.', 'gf-event-reminders' ) . '</p>';
+			return;
 		}
 
 		$result = null;
