@@ -48,10 +48,17 @@ class GFER_AddOn extends GFAddOn {
 			<header class="gform-settings-panel__header"><h4 class="gform-settings-panel__title"><?php esc_html_e( 'Event Reminders', 'gf-event-reminders' ); ?></h4></header>
 			<div class="gform-settings-panel__content">
 				<?php $this->render_status(); ?>
-				<form method="post" style="margin:16px 0;display:flex;gap:8px">
+				<p style="margin:16px 0 8px;color:#50575e">
+					<?php esc_html_e( 'Reminders send automatically. Use these buttons only if you want to check or send them yourself.', 'gf-event-reminders' ); ?><br>
+					<strong><?php esc_html_e( 'Dry run', 'gf-event-reminders' ); ?></strong> — <?php esc_html_e( 'shows who would get a reminder right now. Nothing is sent.', 'gf-event-reminders' ); ?><br>
+					<strong><?php esc_html_e( 'Send due reminders now', 'gf-event-reminders' ); ?></strong> — <?php esc_html_e( 'sends any reminders that are due now instead of waiting for the next automatic check. People never get the same reminder twice.', 'gf-event-reminders' ); ?>
+				</p>
+				<form method="post" style="margin:0 0 16px;display:flex;gap:8px">
 					<?php wp_nonce_field( self::NONCE ); ?>
 					<button type="submit" name="gfer_action" value="dry" class="button"><?php esc_html_e( 'Dry run', 'gf-event-reminders' ); ?></button>
-					<button type="submit" name="gfer_action" value="send" class="button button-primary"
+					<?php // Explicit colours: GF's settings CSS hides WP's .button-primary text until hover. ?>
+					<button type="submit" name="gfer_action" value="send" class="button"
+						style="background:#2271b1;border-color:#2271b1;color:#fff"
 						onclick="return confirm('<?php echo esc_js( __( 'Send all reminders that are due now?', 'gf-event-reminders' ) ); ?>');">
 						<?php esc_html_e( 'Send due reminders now', 'gf-event-reminders' ); ?></button>
 				</form>
